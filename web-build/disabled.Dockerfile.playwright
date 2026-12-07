@@ -116,6 +116,9 @@ RUN sudo -u $username /bin/bash -c 'password=$(openssl rand -hex 32); printf "%s
 # 5. Playwright older than 1.64.1 is rejected. Earlier WebKit builds crash
 #    during navigation on Debian trixie's libsoup 3.6.5; 1.64 includes the fix.
 #    https://github.com/microsoft/playwright/issues/42803
+# 6. Node.js 25 and later no longer bundle corepack, so yarn projects install
+#    it from npm first when it is missing. --force lets corepack's yarn shim
+#    replace the global yarn 1 binary, as DDEV itself does.
 #
 # See https://github.com/ddev/ddev/issues/4727.
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
@@ -132,6 +135,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
   && cd /var/www/html/__PLAYWRIGHT_TEST_DIR__ \
   && if [ -f yarn.lock ]; then \
        export JS_PKG_MANAGER=yarn; \
+       command -v corepack >/dev/null || npm install -g --force corepack; \
        corepack enable; \
        sudo -u $username $JS_PKG_MANAGER; \
      else \
