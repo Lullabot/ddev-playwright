@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.2](https://github.com/Lullabot/ddev-playwright/compare/v0.6.1...v0.6.2) (2026-12-07)
+
+
+### Bug Fixes
+
+* install corepack when Node.js does not bundle it ([#211](https://github.com/Lullabot/ddev-playwright/issues/211)) ([47f12f2](https://github.com/Lullabot/ddev-playwright/commit/47f12f26634c2a8661c36a8462a4c1ea3c396d07))
+
 ## [0.6.1](https://github.com/Lullabot/ddev-playwright/compare/v0.6.0...v0.6.1) (2026-11-10)
 
 
