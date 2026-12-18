@@ -3,8 +3,8 @@
 # *.ddev.site certificates load without `ignoreHTTPSErrors: true`.
 #
 # Two pieces run here:
-#   1. Import every /usr/local/share/ca-certificates/mkcert_*.crt into the
-#      web user's NSS shared database (~/.pki/nssdb). Chromium on Linux
+#   1. Import DDEV's mkcert root CA into the web user's NSS shared database
+#      (~/.pki/nssdb). Chromium on Linux
 #      consults NSS for user-added roots; this covers Chromium and
 #      Chromium-based tools (Cypress, Puppeteer, etc.). DDEV already adds
 #      the CA to the OpenSSL bundle that curl/wget/openssl/Node read, so
@@ -24,8 +24,15 @@
 (
   set -eo pipefail
 
-  shopt -s nullglob
-  certs=(/usr/local/share/ca-certificates/mkcert_*.crt)
+  # DDEV can seed the system trust store before mkcert -install runs, so
+  # mkcert may detect a trusted CA and skip creating its mkcert_*.crt file.
+  ddev_ca=/usr/local/lib/ddev/mkcert/rootCA.pem
+  if [ -r "$ddev_ca" ]; then
+    certs=("$ddev_ca")
+  else
+    shopt -s nullglob
+    certs=(/usr/local/share/ca-certificates/mkcert_*.crt)
+  fi
   if [ ${#certs[@]} -eq 0 ]; then
     exit 0
   fi
@@ -52,9 +59,8 @@
   # --- Firefox / enterprise policy ---------------------------------------
   # Matches PLAYWRIGHT_FIREFOX_POLICIES_JSON set in config.playwright.yml.
   policies_path="/tmp/playwright-firefox-policies.json"
-  # Build a JSON array of cert paths. Paths under /usr/local/share/ca-
-  # certificates/ are controlled by DDEV and never contain quotes, so a
-  # direct literal is safe.
+  # Build a JSON array of cert paths. The DDEV CA path and mkcert's
+  # generated filenames contain no characters that need JSON escaping.
   cert_list=""
   for cert in "${certs[@]}"; do
     [ -n "$cert_list" ] && cert_list+=", "

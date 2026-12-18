@@ -142,11 +142,11 @@ DDEV signs every `*.ddev.site` certificate with a per-host
 [mkcert](https://github.com/FiloSottile/mkcert) root CA. On container
 start this addon makes Chromium, Firefox, and WebKit all trust that CA,
 so `*.ddev.site` loads cleanly without `ignoreHTTPSErrors: true` in any
-Playwright project. The setup lives in
-`.ddev/web-entrypoint.d/mkcert-nssdb.sh`:
+Playwright project. The setup in `.ddev/web-entrypoint.d/mkcert-nssdb.sh`
+reads DDEV's root CA from `/usr/local/lib/ddev/mkcert/rootCA.pem` and falls
+back to mkcert's system trust files on older DDEV versions.
 
-- **Chromium** reads `~/.pki/nssdb`; the script imports every mkcert
-  root via `certutil`.
+- **Chromium** reads `~/.pki/nssdb`. The script imports the CA via `certutil`.
 - **Firefox** (the Playwright build) reads an enterprise policy JSON
   whose path is given by `PLAYWRIGHT_FIREFOX_POLICIES_JSON`. The script
   writes that file; `config.playwright.yml` sets the env var.
