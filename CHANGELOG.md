@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.3](https://github.com/Lullabot/ddev-playwright/compare/v0.6.2...v0.6.3) (2026-12-18)
+
+
+### Bug Fixes
+
+* restore Playwright browser trust on DDEV HEAD, fixes [#217](https://github.com/Lullabot/ddev-playwright/issues/217) ([#218](https://github.com/Lullabot/ddev-playwright/issues/218)) ([d6869f7](https://github.com/Lullabot/ddev-playwright/commit/d6869f7da04588cb882a1dc2fb8093b1db83618a))
+
 ## [0.6.2](https://github.com/Lullabot/ddev-playwright/compare/v0.6.1...v0.6.2) (2026-12-07)
 
 
